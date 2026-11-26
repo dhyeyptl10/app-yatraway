@@ -1,0 +1,75 @@
+{
+  "expo": {
+    "name": "YatraWay",
+    "slug": "yatraway",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "splash": {
+      "image": "./assets/splash.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#1A1A2E"
+    },
+    "assetBundlePatterns": ["**/*"],
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "com.yatraway.app",
+      "infoPlist": {
+        "NSLocationWhenInUseUsageDescription": "YatraWay uses your location to show nearby hospitals and emergency services.",
+        "NSLocationAlwaysUsageDescription": "YatraWay uses your location for emergency SOS alerts.",
+        "NSCameraUsageDescription": "YatraWay uses your camera to update your profile photo.",
+        "NSPhotoLibraryUsageDescription": "YatraWay accesses your photos to update your profile.",
+        "NSMicrophoneUsageDescription": "YatraWay may use the microphone for video features."
+      }
+    },
+    "android": {
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#1A1A2E"
+      },
+      "package": "com.yatraway.app",
+      "permissions": [
+        "ACCESS_FINE_LOCATION",
+        "ACCESS_COARSE_LOCATION",
+        "CAMERA",
+        "READ_EXTERNAL_STORAGE",
+        "WRITE_EXTERNAL_STORAGE",
+        "CALL_PHONE",
+        "SEND_SMS",
+        "VIBRATE"
+      ]
+    },
+    "web": {
+      "favicon": "./assets/favicon.png",
+      "bundler": "metro"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-secure-store",
+      [
+        "expo-location",
+        {
+          "locationAlwaysAndWhenInUsePermission": "Allow YatraWay to use your location for emergency services."
+        }
+      ],
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Allow YatraWay to access your camera."
+        }
+      ],
+      [
+        "expo-notifications",
+        {
+          "icon": "./assets/notification-icon.png",
+          "color": "#D4A843"
+        }
+      ]
+    ],
+    "scheme": "yatraway",
+    "experiments": {
+      "typedRoutes": true
+    }
+  }
+}
