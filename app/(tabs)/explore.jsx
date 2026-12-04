@@ -4,6 +4,7 @@ import {
   StyleSheet, Modal, Platform,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useSelector, useDispatch } from 'react-redux';
@@ -21,13 +22,17 @@ export default function ExploreScreen() {
 
   const [activeTab, setActiveTab] = useState(params.tab === 'experiences' ? 'experiences' : 'destinations');
   const [search, setSearch] = useState(params.q || '');
-  const [category, setCategory] = useState('All');
+  const [category, setCategory] = useState(params.cat || 'All');
   const [selectedExp, setSelectedExp] = useState(null);
 
   useEffect(() => {
-    if (params.q) setSearch(params.q);
+    if (params.q !== undefined) setSearch(params.q);
     if (params.tab === 'experiences') setActiveTab('experiences');
-  }, [params.q, params.tab]);
+    if (params.cat) {
+      setActiveTab('destinations');
+      setCategory(params.cat);
+    }
+  }, [params.q, params.tab, params.cat]);
 
   const filteredDest = useMemo(() => {
     return DESTINATIONS.filter((d) => {
@@ -59,50 +64,51 @@ export default function ExploreScreen() {
   };
 
   return (
-    <SafeAreaView style={styles.safe} edges={['top']}>
-      {/* HEADER */}
-      <View style={styles.header}>
-        <Text style={styles.title}>Explore</Text>
-        <View style={styles.segment}>
-          <TouchableOpacity
-            style={[styles.segBtn, activeTab === 'destinations' && styles.segBtnActive]}
-            onPress={() => setActiveTab('destinations')}
-          >
-            <Text style={[styles.segText, activeTab === 'destinations' && styles.segTextActive]}>
-              Destinations
-            </Text>
-          </TouchableOpacity>
-          <TouchableOpacity
-            style={[styles.segBtn, activeTab === 'experiences' && styles.segBtnActive]}
-            onPress={() => setActiveTab('experiences')}
-          >
-            <Text style={[styles.segText, activeTab === 'experiences' && styles.segTextActive]}>
-              Experiences
-            </Text>
-          </TouchableOpacity>
-        </View>
-      </View>
+    <View style={styles.root}>
+      {/* ROYAL BLUE HEADER */}
+      <LinearGradient colors={['#0B1F3A', '#003580', '#0052CC']} style={styles.headerGrad}>
+        <SafeAreaView edges={['top']}>
+          <Text style={styles.title}>Explore Packages & Guides</Text>
 
-      {/* SEARCH */}
-      <View style={styles.searchWrap}>
-        <Ionicons name="search-outline" size={18} color={COLORS.text3} />
-        <TextInput
-          style={styles.searchInput}
-          placeholder={activeTab === 'destinations' ? 'Search Ladakh, Bali, Maldives...' : 'Search guides, stories...'}
-          placeholderTextColor={COLORS.text4}
-          value={search}
-          onChangeText={setSearch}
-        />
-        {search.length > 0 && (
-          <TouchableOpacity onPress={() => setSearch('')}>
-            <Ionicons name="close-circle" size={18} color={COLORS.text3} />
-          </TouchableOpacity>
-        )}
-      </View>
+          <View style={styles.segment}>
+            <TouchableOpacity
+              style={[styles.segBtn, activeTab === 'destinations' && styles.segBtnActive]}
+              onPress={() => setActiveTab('destinations')}
+            >
+              <Text style={[styles.segText, activeTab === 'destinations' && styles.segTextActive]}>
+                Holidays ({DESTINATIONS.length})
+              </Text>
+            </TouchableOpacity>
+            <TouchableOpacity
+              style={[styles.segBtn, activeTab === 'experiences' && styles.segBtnActive]}
+              onPress={() => setActiveTab('experiences')}
+            >
+              <Text style={[styles.segText, activeTab === 'experiences' && styles.segTextActive]}>
+                Travel Guides ({EXPERIENCES.length})
+              </Text>
+            </TouchableOpacity>
+          </View>
+
+          <View style={styles.searchWrap}>
+            <Ionicons name="search" size={18} color={COLORS.primary} />
+            <TextInput
+              style={styles.searchInput}
+              placeholder={activeTab === 'destinations' ? 'Search Ladakh, Bali, Maldives...' : 'Search guides, stories...'}
+              placeholderTextColor={COLORS.text4}
+              value={search}
+              onChangeText={setSearch}
+            />
+            {search.length > 0 && (
+              <TouchableOpacity onPress={() => setSearch('')}>
+                <Ionicons name="close-circle" size={18} color={COLORS.text3} />
+              </TouchableOpacity>
+            )}
+          </View>
+        </SafeAreaView>
+      </LinearGradient>
 
       {activeTab === 'destinations' ? (
         <>
-          {/* CATEGORY PILLS */}
           <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.pillsScroll} contentContainerStyle={styles.pillsContent}>
             {CATEGORIES.map((cat) => (
               <TouchableOpacity
@@ -119,7 +125,7 @@ export default function ExploreScreen() {
             {filteredDest.length === 0 ? (
               <View style={styles.empty}>
                 <Text style={styles.emptyIcon}>🗺️</Text>
-                <Text style={styles.emptyTitle}>No destinations found</Text>
+                <Text style={styles.emptyTitle}>No packages found</Text>
                 <Text style={styles.emptySub}>Try another search or category filter</Text>
               </View>
             ) : (
@@ -135,30 +141,41 @@ export default function ExploreScreen() {
                     <View style={styles.destImgWrap}>
                       <Image source={{ uri: item.img }} style={styles.destImg} />
                       <TouchableOpacity style={styles.heartBtn} onPress={() => handleHeart(item.id)}>
-                        <Ionicons name={isFav ? 'heart' : 'heart-outline'} size={18} color={isFav ? COLORS.red : '#FFF'} />
+                        <Ionicons name={isFav ? 'heart' : 'heart-outline'} size={18} color={isFav ? COLORS.accent : '#FFF'} />
                       </TouchableOpacity>
                       <View style={styles.tagBadge}>
                         <Text style={styles.tagBadgeText}>{item.tag}</Text>
                       </View>
                       <View style={styles.safetyBadge}>
-                        <Ionicons name="shield-checkmark" size={12} color="#22C55E" />
-                        <Text style={styles.safetyText}>{item.safetyScore}</Text>
+                        <Ionicons name="shield-checkmark" size={12} color={COLORS.green} />
+                        <Text style={styles.safetyText}>{item.safetyScore} Safe</Text>
                       </View>
                     </View>
                     <View style={styles.destBody}>
                       <View style={styles.destTopRow}>
                         <Text style={styles.destName} numberOfLines={1}>{item.name}</Text>
-                        <Text style={styles.destRating}>★ {item.rating}</Text>
+                        <View style={styles.ratingBox}>
+                          <Text style={styles.ratingTxt}>★ {item.rating}</Text>
+                        </View>
                       </View>
                       <Text style={styles.destRegion}>{item.region} · {item.duration}</Text>
                       <Text style={styles.destDesc} numberOfLines={2}>{item.description}</Text>
+
+                      <View style={styles.perkRow}>
+                        <Text style={styles.perkChip}>✓ Free Cancellation</Text>
+                        <Text style={styles.perkChip}>✓ Verified Stays</Text>
+                      </View>
+
                       <View style={styles.destFooter}>
                         <View>
-                          <Text style={styles.priceLbl}>Starting from</Text>
-                          <Text style={styles.priceVal}>₹{item.priceINR.toLocaleString('en-IN')}</Text>
+                          <Text style={styles.oldPrice}>₹{Math.round(item.priceINR * 1.2).toLocaleString('en-IN')}</Text>
+                          <Text style={styles.priceVal}>
+                            ₹{item.priceINR.toLocaleString('en-IN')}{' '}
+                            <Text style={styles.perLbl}>/ person</Text>
+                          </Text>
                         </View>
                         <View style={styles.exploreCta}>
-                          <Text style={styles.exploreCtaText}>View Details</Text>
+                          <Text style={styles.exploreCtaText}>View Deal</Text>
                           <Ionicons name="arrow-forward" size={14} color="#FFF" />
                         </View>
                       </View>
@@ -170,7 +187,7 @@ export default function ExploreScreen() {
           </ScrollView>
         </>
       ) : (
-        <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.list}>
+        <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={[styles.list, { paddingTop: 14 }]}>
           {filteredExp.map((exp) => (
             <TouchableOpacity
               key={exp.id}
@@ -214,86 +231,98 @@ export default function ExploreScreen() {
           </SafeAreaView>
         )}
       </Modal>
-    </SafeAreaView>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: COLORS.bg },
-  header: { paddingHorizontal: 20, paddingTop: 10, paddingBottom: 12 },
-  title: { fontSize: 26, fontWeight: '800', color: COLORS.text1, marginBottom: 12 },
+  root: { flex: 1, backgroundColor: COLORS.bg },
+  headerGrad: {
+    paddingHorizontal: 18, paddingBottom: 16,
+    borderBottomLeftRadius: 22, borderBottomRightRadius: 22,
+  },
+  title: { fontSize: 21, fontWeight: '800', color: '#FFFFFF', marginTop: 8, marginBottom: 12 },
   segment: {
-    flexDirection: 'row', backgroundColor: COLORS.surface, borderRadius: 12, padding: 4,
-    borderWidth: 1, borderColor: COLORS.border,
+    flexDirection: 'row', backgroundColor: 'rgba(255,255,255,0.14)', borderRadius: 12, padding: 4,
+    marginBottom: 12,
   },
   segBtn: { flex: 1, paddingVertical: 8, borderRadius: 9, alignItems: 'center' },
-  segBtnActive: { backgroundColor: COLORS.bgCard, ...SHADOW.sm },
-  segText: { fontSize: 13, fontWeight: '600', color: COLORS.text3 },
-  segTextActive: { color: COLORS.text1, fontWeight: '800' },
+  segBtnActive: { backgroundColor: '#FFFFFF', ...SHADOW.sm },
+  segText: { fontSize: 12, fontWeight: '700', color: 'rgba(255,255,255,0.85)' },
+  segTextActive: { color: COLORS.primaryDark, fontWeight: '800' },
   searchWrap: {
-    flexDirection: 'row', alignItems: 'center', marginHorizontal: 20, marginBottom: 12,
-    backgroundColor: COLORS.bgCard, borderRadius: 14, paddingHorizontal: 14, paddingVertical: 10,
-    borderWidth: 1, borderColor: COLORS.border,
+    flexDirection: 'row', alignItems: 'center',
+    backgroundColor: '#FFFFFF', borderRadius: 12, paddingHorizontal: 14, paddingVertical: 10,
+    ...SHADOW.md,
   },
   searchInput: { flex: 1, marginLeft: 10, fontSize: 14, color: COLORS.text1 },
-  pillsScroll: { maxHeight: 44, marginBottom: 10 },
-  pillsContent: { paddingHorizontal: 20, gap: 8, alignItems: 'center' },
+  pillsScroll: { maxHeight: 50, marginTop: 10, marginBottom: 4 },
+  pillsContent: { paddingHorizontal: 16, gap: 8, alignItems: 'center' },
   pill: {
     paddingHorizontal: 14, paddingVertical: 7, borderRadius: 20,
     backgroundColor: COLORS.bgCard, borderWidth: 1, borderColor: COLORS.border,
   },
-  pillActive: { backgroundColor: COLORS.bgDark, borderColor: COLORS.bgDark },
-  pillText: { fontSize: 12, fontWeight: '600', color: COLORS.text2 },
-  pillTextActive: { color: COLORS.primaryLight, fontWeight: '700' },
-  list: { paddingHorizontal: 20, paddingBottom: 30, gap: 16 },
+  pillActive: { backgroundColor: COLORS.primary, borderColor: COLORS.primary },
+  pillText: { fontSize: 12, fontWeight: '700', color: COLORS.text2 },
+  pillTextActive: { color: '#FFFFFF' },
+  list: { paddingHorizontal: 16, paddingBottom: 28, gap: 14 },
   destCard: {
-    backgroundColor: COLORS.bgCard, borderRadius: 20, overflow: 'hidden',
+    backgroundColor: COLORS.bgCard, borderRadius: 18, overflow: 'hidden',
     borderWidth: 1, borderColor: COLORS.border, ...SHADOW.md,
   },
-  destImgWrap: { height: 190, position: 'relative' },
+  destImgWrap: { height: 185, position: 'relative' },
   destImg: { width: '100%', height: '100%' },
   heartBtn: {
-    position: 'absolute', top: 12, right: 12, width: 36, height: 36, borderRadius: 18,
+    position: 'absolute', top: 12, right: 12, width: 34, height: 34, borderRadius: 17,
     backgroundColor: 'rgba(0,0,0,0.45)', alignItems: 'center', justifyContent: 'center',
   },
   tagBadge: {
-    position: 'absolute', top: 12, left: 12, backgroundColor: 'rgba(26,26,46,0.85)',
-    paddingHorizontal: 10, paddingVertical: 4, borderRadius: 8,
+    position: 'absolute', top: 12, left: 12, backgroundColor: COLORS.accent,
+    paddingHorizontal: 9, paddingVertical: 4, borderRadius: 7,
   },
-  tagBadgeText: { color: COLORS.primaryLight, fontSize: 10, fontWeight: '800', letterSpacing: 0.8 },
+  tagBadgeText: { color: '#FFF', fontSize: 10, fontWeight: '900', letterSpacing: 0.7 },
   safetyBadge: {
     position: 'absolute', bottom: 10, left: 12, flexDirection: 'row', alignItems: 'center', gap: 4,
-    backgroundColor: 'rgba(255,255,255,0.94)', paddingHorizontal: 8, paddingVertical: 4, borderRadius: 8,
+    backgroundColor: 'rgba(255,255,255,0.95)', paddingHorizontal: 8, paddingVertical: 4, borderRadius: 8,
   },
   safetyText: { fontSize: 11, fontWeight: '700', color: COLORS.text1 },
-  destBody: { padding: 16 },
+  destBody: { padding: 15 },
   destTopRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 8 },
-  destName: { flex: 1, fontSize: 17, fontWeight: '800', color: COLORS.text1 },
-  destRating: { fontSize: 13, fontWeight: '800', color: COLORS.amber },
+  destName: { flex: 1, fontSize: 16, fontWeight: '800', color: COLORS.text1 },
+  ratingBox: {
+    backgroundColor: COLORS.green, paddingHorizontal: 7, paddingVertical: 3, borderRadius: 6,
+  },
+  ratingTxt: { fontSize: 11, fontWeight: '800', color: '#FFF' },
   destRegion: { fontSize: 12, color: COLORS.text3, marginTop: 3 },
-  destDesc: { fontSize: 13, color: COLORS.text2, marginTop: 8, lineHeight: 19 },
+  destDesc: { fontSize: 12, color: COLORS.text2, marginTop: 6, lineHeight: 18 },
+  perkRow: { flexDirection: 'row', gap: 8, marginTop: 10 },
+  perkChip: {
+    fontSize: 10, fontWeight: '700', color: COLORS.green,
+    backgroundColor: COLORS.greenLight, paddingHorizontal: 8, paddingVertical: 3, borderRadius: 6,
+  },
   destFooter: {
     flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center',
-    marginTop: 14, paddingTop: 12, borderTopWidth: 1, borderTopColor: COLORS.border,
+    marginTop: 12, paddingTop: 12, borderTopWidth: 1, borderTopColor: COLORS.border,
   },
-  priceLbl: { fontSize: 10, color: COLORS.text3 },
-  priceVal: { fontSize: 17, fontWeight: '800', color: COLORS.text1 },
+  oldPrice: { fontSize: 11, color: COLORS.text4, textDecorationLine: 'line-through' },
+  priceVal: { fontSize: 18, fontWeight: '900', color: COLORS.text1 },
+  perLbl: { fontSize: 11, fontWeight: '500', color: COLORS.text3 },
   exploreCta: {
     flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: COLORS.primary,
-    paddingHorizontal: 14, paddingVertical: 9, borderRadius: 12,
+    paddingHorizontal: 14, paddingVertical: 10, borderRadius: 11,
   },
   exploreCtaText: { color: '#FFF', fontSize: 12, fontWeight: '800' },
   expCard: {
     backgroundColor: COLORS.bgCard, borderRadius: 18, overflow: 'hidden',
     borderWidth: 1, borderColor: COLORS.border, ...SHADOW.sm,
   },
-  expImg: { width: '100%', height: 165 },
+  expImg: { width: '100%', height: 160 },
   expBody: { padding: 14 },
   expMeta: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  expCat: { fontSize: 11, fontWeight: '800', color: COLORS.primary, textTransform: 'uppercase' },
+  expCat: { fontSize: 10, fontWeight: '800', color: COLORS.primary, textTransform: 'uppercase' },
   expDate: { fontSize: 11, color: COLORS.text3 },
   expTitle: { fontSize: 16, fontWeight: '800', color: COLORS.text1, marginTop: 5 },
-  expDesc: { fontSize: 13, color: COLORS.text2, marginTop: 5, lineHeight: 19 },
+  expDesc: { fontSize: 12, color: COLORS.text2, marginTop: 5, lineHeight: 18 },
   empty: { alignItems: 'center', paddingVertical: 60 },
   emptyIcon: { fontSize: 40, marginBottom: 10 },
   emptyTitle: { fontSize: 16, fontWeight: '700', color: COLORS.text1 },

@@ -4,6 +4,7 @@ import {
   StyleSheet, Modal, Alert, Platform,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
 import { useSelector, useDispatch } from 'react-redux';
 import * as Clipboard from 'expo-clipboard';
@@ -81,7 +82,7 @@ export default function TripsScreen() {
   };
 
   return (
-    <SafeAreaView style={styles.safe} edges={['top']}>
+    <View style={styles.safe}>
       <Toast
         visible={toast.visible}
         message={toast.message}
@@ -89,36 +90,38 @@ export default function TripsScreen() {
         onHide={() => setToast((p) => ({ ...p, visible: false }))}
       />
 
-      <View style={styles.header}>
-        <View style={styles.titleRow}>
-          <Text style={styles.title}>Journeys</Text>
-          {activeTab === 'trips' && (
-            <TouchableOpacity style={styles.addBtn} onPress={() => setShowAddModal(true)}>
-              <Ionicons name="add" size={18} color="#FFF" />
-              <Text style={styles.addBtnText}>New Trip</Text>
-            </TouchableOpacity>
-          )}
-        </View>
+      <LinearGradient colors={['#0B1F3A', '#003580', '#0052CC']} style={styles.header}>
+        <SafeAreaView edges={['top']}>
+          <View style={styles.titleRow}>
+            <Text style={styles.title}>My Journeys & Tickets</Text>
+            {activeTab === 'trips' && (
+              <TouchableOpacity style={styles.addBtn} onPress={() => setShowAddModal(true)}>
+                <Ionicons name="add" size={18} color="#FFF" />
+                <Text style={styles.addBtnText}>New Trip</Text>
+              </TouchableOpacity>
+            )}
+          </View>
 
-        <View style={styles.segment}>
-          <TouchableOpacity
-            style={[styles.segBtn, activeTab === 'trips' && styles.segBtnActive]}
-            onPress={() => setActiveTab('trips')}
-          >
-            <Text style={[styles.segText, activeTab === 'trips' && styles.segTextActive]}>
-              My Trips ({trips.length})
-            </Text>
-          </TouchableOpacity>
-          <TouchableOpacity
-            style={[styles.segBtn, activeTab === 'bookings' && styles.segBtnActive]}
-            onPress={() => setActiveTab('bookings')}
-          >
-            <Text style={[styles.segText, activeTab === 'bookings' && styles.segTextActive]}>
-              Bookings ({BOOKINGS.length})
-            </Text>
-          </TouchableOpacity>
-        </View>
-      </View>
+          <View style={styles.segment}>
+            <TouchableOpacity
+              style={[styles.segBtn, activeTab === 'trips' && styles.segBtnActive]}
+              onPress={() => setActiveTab('trips')}
+            >
+              <Text style={[styles.segText, activeTab === 'trips' && styles.segTextActive]}>
+                My Trips ({trips.length})
+              </Text>
+            </TouchableOpacity>
+            <TouchableOpacity
+              style={[styles.segBtn, activeTab === 'bookings' && styles.segBtnActive]}
+              onPress={() => setActiveTab('bookings')}
+            >
+              <Text style={[styles.segText, activeTab === 'bookings' && styles.segTextActive]}>
+                Bookings ({BOOKINGS.length})
+              </Text>
+            </TouchableOpacity>
+          </View>
+        </SafeAreaView>
+      </LinearGradient>
 
       {activeTab === 'trips' ? (
         <>
@@ -253,28 +256,30 @@ export default function TripsScreen() {
           </View>
         </View>
       </Modal>
-    </SafeAreaView>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: COLORS.bg },
-  header: { paddingHorizontal: 20, paddingTop: 10, paddingBottom: 12 },
-  titleRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 },
-  title: { fontSize: 26, fontWeight: '800', color: COLORS.text1 },
-  addBtn: {
-    flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: COLORS.primary,
-    paddingHorizontal: 14, paddingVertical: 8, borderRadius: 12, ...SHADOW.sm,
+  header: {
+    paddingHorizontal: 18, paddingTop: 6, paddingBottom: 16,
+    borderBottomLeftRadius: 22, borderBottomRightRadius: 22, marginBottom: 8,
   },
-  addBtnText: { color: '#FFF', fontSize: 13, fontWeight: '800' },
+  titleRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: 6, marginBottom: 12 },
+  title: { fontSize: 21, fontWeight: '800', color: '#FFFFFF' },
+  addBtn: {
+    flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: COLORS.accent,
+    paddingHorizontal: 12, paddingVertical: 8, borderRadius: 10, ...SHADOW.sm,
+  },
+  addBtnText: { color: '#FFF', fontSize: 12, fontWeight: '800' },
   segment: {
-    flexDirection: 'row', backgroundColor: COLORS.surface, borderRadius: 12, padding: 4,
-    borderWidth: 1, borderColor: COLORS.border,
+    flexDirection: 'row', backgroundColor: 'rgba(255,255,255,0.14)', borderRadius: 12, padding: 4,
   },
   segBtn: { flex: 1, paddingVertical: 8, borderRadius: 9, alignItems: 'center' },
-  segBtnActive: { backgroundColor: COLORS.bgCard, ...SHADOW.sm },
-  segText: { fontSize: 13, fontWeight: '600', color: COLORS.text3 },
-  segTextActive: { color: COLORS.text1, fontWeight: '800' },
+  segBtnActive: { backgroundColor: '#FFFFFF', ...SHADOW.sm },
+  segText: { fontSize: 12, fontWeight: '700', color: 'rgba(255,255,255,0.85)' },
+  segTextActive: { color: COLORS.primaryDark, fontWeight: '800' },
   filterScroll: { maxHeight: 42, marginBottom: 10 },
   filterContent: { paddingHorizontal: 20, gap: 8, alignItems: 'center' },
   pill: {
