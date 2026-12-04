@@ -16,6 +16,7 @@ import { toggleFav } from '../../store/slices/favoritesSlice';
 import { DESTINATIONS, EXPERIENCES } from '../../constants/data';
 import { COLORS, SHADOW } from '../../constants/theme';
 import Toast from '../../components/Toast';
+import BiometricVault from '../../components/BiometricVault';
 
 export default function HomeScreen() {
   const dispatch = useDispatch();
@@ -134,7 +135,10 @@ export default function HomeScreen() {
       <View style={styles.topbar}>
         <View>
           <Text style={styles.greetingSub}>YATRAWAY LUXURY</Text>
-          <Text style={styles.greeting}>Hi, {firstName} 👋</Text>
+          <Text style={styles.greeting}>Welcome, {displayName} 👋</Text>
+          <Text style={{ fontSize: 12, color: COLORS.text3, marginTop: 1 }}>
+            {userInfo?.email || 'ananya@example.com'}
+          </Text>
         </View>
         <View style={styles.topbarRight}>
           <TouchableOpacity style={styles.bellBtn} onPress={handleNotificationBell} activeOpacity={0.8}>
@@ -189,6 +193,9 @@ export default function HomeScreen() {
             />
           </View>
         </LinearGradient>
+
+        {/* BIOMETRIC PROTECTED DATA VAULT */}
+        <BiometricVault userInfo={userInfo} onToast={showToast} />
 
         {/* LIVE LOCATION & NEXT TRIP WIDGET */}
         <View style={styles.widgetCard}>

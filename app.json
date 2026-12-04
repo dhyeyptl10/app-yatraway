@@ -20,7 +20,8 @@
         "NSLocationAlwaysUsageDescription": "YatraWay uses your location for emergency SOS alerts.",
         "NSCameraUsageDescription": "YatraWay uses your camera to update your profile photo.",
         "NSPhotoLibraryUsageDescription": "YatraWay accesses your photos to update your profile.",
-        "NSMicrophoneUsageDescription": "YatraWay may use the microphone for video features."
+        "NSMicrophoneUsageDescription": "YatraWay may use the microphone for video features.",
+        "NSFaceIDUsageDescription": "Allow YatraWay to use Face ID to unlock your confidential travel vault."
       }
     },
     "android": {
@@ -37,7 +38,9 @@
         "WRITE_EXTERNAL_STORAGE",
         "CALL_PHONE",
         "SEND_SMS",
-        "VIBRATE"
+        "VIBRATE",
+        "USE_BIOMETRIC",
+        "USE_FINGERPRINT"
       ]
     },
     "web": {
@@ -47,6 +50,12 @@
     "plugins": [
       "expo-router",
       "expo-secure-store",
+      [
+        "expo-local-authentication",
+        {
+          "faceIDPermission": "Allow YatraWay to use Face ID to unlock your confidential travel vault."
+        }
+      ],
       [
         "expo-location",
         {

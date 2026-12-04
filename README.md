@@ -15,6 +15,7 @@
 | **`expo-image-picker`** | Profile Avatar | Pick & crop profile photo from device photo library |
 | **`expo-clipboard`** | Home, Trips, Emergency, Profile, Detail | One-tap copy for GPS Maps links, booking references, Travel ID, and destination summaries |
 | **`expo-secure-store`** | Authentication (`authSlice`) | Encrypted storage for user auth tokens on iOS Keychain / Android Keystore |
+| **`expo-local-authentication`** | Home (`BiometricVault`) | Fingerprint & Face ID hardware/enrollment/level checks (`hasHardwareAsync`, `isEnrolledAsync`, `supportedAuthenticationTypesAsync`, `getEnrolledLevelAsync`, `authenticateAsync`) to lock/unlock confidential data |
 | **`expo-haptics`** | Tabs, SOS, Favorites, Copy Actions | Tactile haptic feedback across interactions & SOS hold countdown |
 | **`expo-notifications`** | Home Top Bar | Local push notification triggers for upcoming trip reminders |
 | **`expo-linear-gradient`** | Auth & Home Hero | Luxury navy-to-gold gradient surfaces |
@@ -40,6 +41,7 @@ yatraway-rn/
 │   │   └── profile.jsx          # Camera/Gallery avatar, Edit profile, Travel stats, Saved favorites
 │   └── destination/[id].jsx     # Full destination detail modal + Add to My Trips
 ├── components/
+│   ├── BiometricVault.jsx       # Biometric-protected confidential data vault (auto-locks on blur/logout)
 │   └── Toast.jsx                # Animated top notification toast
 ├── constants/
 │   ├── data.js                  # Curated India & International destinations, trips, bookings, hospitals
